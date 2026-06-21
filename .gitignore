@@ -24,3 +24,20 @@ database.db
 .agent/
 .pytest_cache/
 *.log
+
+# Documentação da Metodologia e Agentes
+01-NORTH_STAR.md
+02-DERS_MESTRE.md
+03-FRONTEND_GUIDE.md
+04-BACKEND_GUIDE.md
+05-FINDINGS.md
+06-WIREFRAME_IDEAS.md
+CLAUDE.md
+PROMPTS.md
+SCHEMA.md
+SKILL.md
+VCC_TEMPLATE.md
+VIBE_MANIFEST.md
+agente/
+rag/
+docs/
