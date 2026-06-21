@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Sistema de Controle de Tempo VEM — Gerencie suas horas de trabalho por cliente e projeto com cronômetro visual e dashboard de produtividade.">
+    <title>Controle de Tempo — VEM</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⏱️</text></svg>">
+</head>
+<body>
+
+<div class="app-container" role="main">
+
+    <!-- ==================== HEADER ==================== -->
+    <header class="app-header" role="banner">
+        <div class="app-header__brand">
+            <div class="app-header__logo" aria-hidden="true">⏱️</div>
+            <div>
+                <h1 class="app-header__title">Controle de Tempo</h1>
+                <p class="app-header__subtitle">Vibe Engineering Method</p>
+            </div>
+        </div>
+        <div class="app-header__info">
+            <span class="app-header__date" id="header-date" aria-label="Data atual"></span>
+            <div class="app-header__status app-header__status--idle" id="header-status" aria-live="polite">
+                <span class="status-dot"></span>
+                <span id="header-status-text">Ocioso</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== DASHBOARD MÉTRICAS ==================== -->
+    <section class="dashboard-grid" aria-label="Métricas de produtividade">
+        <article class="metric-card metric-card--hours-today">
+            <div class="metric-card__icon" aria-hidden="true">🕐</div>
+            <p class="metric-card__label">Horas Hoje</p>
+            <p class="metric-card__value" id="metric-hours-today">00:00:00</p>
+        </article>
+        <article class="metric-card metric-card--hours-week">
+            <div class="metric-card__icon" aria-hidden="true">📅</div>
+            <p class="metric-card__label">Horas na Semana</p>
+            <p class="metric-card__value" id="metric-hours-week">00:00:00</p>
+        </article>
+        <article class="metric-card metric-card--completed">
+            <div class="metric-card__icon" aria-hidden="true">✅</div>
+            <p class="metric-card__label">Atividades Concluídas</p>
+            <p class="metric-card__value" id="metric-completed">0</p>
+        </article>
+        <article class="metric-card metric-card--clients">
+            <div class="metric-card__icon" aria-hidden="true">👥</div>
+            <p class="metric-card__label">Clientes Ativos</p>
+            <p class="metric-card__value" id="metric-clients">0</p>
+        </article>
+    </section>
+
+    <!-- ==================== CRONÔMETRO ==================== -->
+    <section class="timer-section" aria-label="Cronômetro de atividades">
+        <div class="timer-section__header">
+            <h2 class="timer-section__title">
+                <span aria-hidden="true">▶️</span> Registrar Atividade
+            </h2>
+            <div id="timer-active-badge" class="hidden">
+                <span class="badge badge--em-andamento">
+                    <span class="status-dot"></span> Em Andamento
+                </span>
+            </div>
+        </div>
+
+        <!-- Display do Cronômetro -->
+        <div class="timer-display">
+            <p class="timer-display__time" id="timer-display" aria-live="polite" aria-label="Tempo decorrido">
+                00:00:00
+            </p>
+            <p class="timer-display__activity-info" id="timer-activity-info"></p>
+        </div>
+
+        <!-- Animação de Sucesso -->
+        <div class="success-check" id="success-feedback" role="status" aria-label="Atividade finalizada com sucesso">
+            <div class="success-check__circle">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <polyline points="4 12 9 17 20 6"></polyline>
+                </svg>
+            </div>
+            <p style="color: var(--text-success); font-weight: 600;">Atividade Finalizada!</p>
+        </div>
+
+        <!-- Formulário -->
+        <form class="timer-form" id="timer-form" aria-label="Dados da atividade">
+            <div class="form-group">
+                <label class="form-group__label" for="select-cliente">Cliente *</label>
+                <div class="quick-add">
+                    <select class="form-group__select" id="select-cliente" required aria-required="true">
+                        <option value="">Selecione o cliente</option>
+                    </select>
+                    <button type="button" class="quick-add__btn" id="btn-add-cliente"
+                            aria-label="Cadastrar novo cliente" title="Novo cliente">
+                        +
+                    </button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-group__label" for="select-projeto">Projeto</label>
+                <div class="quick-add">
+                    <select class="form-group__select" id="select-projeto" aria-label="Selecione o projeto">
+                        <option value="">Sem projeto</option>
+                    </select>
+                    <button type="button" class="quick-add__btn" id="btn-add-projeto"
+                            aria-label="Cadastrar novo projeto" title="Novo projeto">
+                        +
+                    </button>
+                </div>
+            </div>
+
+            <div class="form-group form-group--full">
+                <label class="form-group__label" for="input-atividade">Atividade / Tarefa *</label>
+                <input class="form-group__input" type="text" id="input-atividade"
+                       placeholder="Ex: Otimização de campanha Google Ads"
+                       required aria-required="true" autocomplete="off">
+            </div>
+
+            <div class="form-group form-group--full">
+                <label class="form-group__label" for="input-observacoes">Observações</label>
+                <textarea class="form-group__textarea" id="input-observacoes"
+                          placeholder="Notas adicionais sobre a atividade (opcional)"
+                          rows="2"></textarea>
+            </div>
+        </form>
+
+        <!-- Botões de Ação -->
+        <div class="timer-actions" id="timer-actions">
+            <button class="btn btn--primary btn--lg" id="btn-iniciar" aria-label="Iniciar cronômetro">
+                ▶️ Iniciar Atividade
+            </button>
+            <button class="btn btn--warning btn--lg hidden" id="btn-pausar" aria-label="Pausar cronômetro">
+                ⏸️ Pausar
+            </button>
+            <button class="btn btn--success btn--lg hidden" id="btn-retomar" aria-label="Retomar cronômetro">
+                ▶️ Retomar
+            </button>
+            <button class="btn btn--danger btn--lg hidden" id="btn-finalizar" aria-label="Finalizar atividade">
+                ⏹️ Finalizar
+            </button>
+        </div>
+    </section>
+
+    <!-- ==================== HISTÓRICO ==================== -->
+    <section class="history-section" aria-label="Histórico de atividades">
+        <div class="history-section__header">
+            <h2 class="history-section__title">
+                <span aria-hidden="true">📋</span> Histórico de Atividades
+            </h2>
+            <div style="display: flex; gap: var(--space-sm); align-items: center; flex-wrap: wrap;">
+                <div class="history-filters">
+                    <select class="form-group__select" id="filter-cliente" aria-label="Filtrar por cliente">
+                        <option value="">Todos os clientes</option>
+                    </select>
+                    <select class="form-group__select" id="filter-status" aria-label="Filtrar por status">
+                        <option value="">Todos os status</option>
+                        <option value="EM_ANDAMENTO">Em Andamento</option>
+                        <option value="PAUSADA">Pausada</option>
+                        <option value="FINALIZADA">Finalizada</option>
+                    </select>
+                </div>
+                <button class="btn btn--ghost btn--sm" id="btn-export-csv" aria-label="Exportar para CSV">
+                    📥 Exportar CSV
+                </button>
+            </div>
+        </div>
+
+        <div class="history-table-wrapper">
+            <table class="history-table" id="history-table" aria-label="Registros de atividades">
+                <thead>
+                    <tr>
+                        <th scope="col">Cliente</th>
+                        <th scope="col">Projeto</th>
+                        <th scope="col">Atividade</th>
+                        <th scope="col">Início</th>
+                        <th scope="col">Término</th>
+                        <th scope="col">Tempo</th>
+                        <th scope="col">Status</th>
+                    </tr>
+                </thead>
+                <tbody id="history-tbody">
+                </tbody>
+            </table>
+
+            <div class="history-empty" id="history-empty">
+                <div class="history-empty__icon">📭</div>
+                <p class="history-empty__text">Nenhuma atividade registrada ainda.<br>Inicie seu primeiro cronômetro!</p>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+<!-- ==================== MODAL: NOVO CLIENTE ==================== -->
+<div class="modal-overlay" id="modal-cliente" role="dialog" aria-modal="true" aria-labelledby="modal-cliente-title">
+    <div class="modal">
+        <div class="modal__header">
+            <h3 class="modal__title" id="modal-cliente-title">👤 Novo Cliente</h3>
+            <button class="modal__close" id="modal-cliente-close" aria-label="Fechar modal">&times;</button>
+        </div>
+        <div class="modal__body">
+            <div class="form-group">
+                <label class="form-group__label" for="modal-cliente-nome">Nome do Cliente *</label>
+                <input class="form-group__input" type="text" id="modal-cliente-nome"
+                       placeholder="Ex: GB Tráfego" required>
+            </div>
+            <div class="form-group">
+                <label class="form-group__label" for="modal-cliente-empresa">Empresa / Marca</label>
+                <input class="form-group__input" type="text" id="modal-cliente-empresa"
+                       placeholder="Ex: GB Marketing Digital">
+            </div>
+        </div>
+        <div class="modal__footer">
+            <button class="btn btn--ghost" id="modal-cliente-cancel">Cancelar</button>
+            <button class="btn btn--primary" id="modal-cliente-save">Salvar Cliente</button>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== MODAL: NOVO PROJETO ==================== -->
+<div class="modal-overlay" id="modal-projeto" role="dialog" aria-modal="true" aria-labelledby="modal-projeto-title">
+    <div class="modal">
+        <div class="modal__header">
+            <h3 class="modal__title" id="modal-projeto-title">📁 Novo Projeto</h3>
+            <button class="modal__close" id="modal-projeto-close" aria-label="Fechar modal">&times;</button>
+        </div>
+        <div class="modal__body">
+            <div class="form-group">
+                <label class="form-group__label" for="modal-projeto-cliente">Cliente *</label>
+                <select class="form-group__select" id="modal-projeto-cliente" required>
+                    <option value="">Selecione o cliente</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-group__label" for="modal-projeto-nome">Nome do Projeto *</label>
+                <input class="form-group__input" type="text" id="modal-projeto-nome"
+                       placeholder="Ex: Campanha Google Ads">
+            </div>
+        </div>
+        <div class="modal__footer">
+            <button class="btn btn--ghost" id="modal-projeto-cancel">Cancelar</button>
+            <button class="btn btn--primary" id="modal-projeto-save">Salvar Projeto</button>
+        </div>
+    </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
